@@ -1,0 +1,33 @@
+name: Excel import tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  excel-tests:
+    name: Excel unit tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Run Excel importer tests
+        shell: bash
+        run: |
+          export JAVA_HOME="${JAVA_HOME_17_X64:?Java 17 is missing from the runner}"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          if [[ ! -f "${ANDROID_HOME:?Android SDK is missing from the runner}/platforms/android-36/android.jar" ]]; then
+            echo "::error::Android SDK Platform 36 is missing from the runner"
+            exit 1
+          fi
+          bash ./gradlew :app:testDebugUnitTest --tests 'it.agesci.scoutalert.excel.*' --no-daemon
